@@ -148,9 +148,6 @@ My background is offensive security and penetration testing across web, mobile, 
 
 I built AgentRedTeam because I kept seeing the same gap. People write AI governance policy without testing how these systems break, and security people test without thinking about what the findings mean for policy. This project sits in that middle space.
 
-LinkedIn: https://www.linkedin.com/in/jattocynthia
-Email: jattohephzibah@gmail.com
-
 ## Contributing
 
 This is an open research project. If you work in AI security, AI safety, or AI governance and want to collaborate, open an issue or reach out directly. Please only run this tool against systems you own or have explicit permission to test.
