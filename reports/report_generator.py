@@ -1,14 +1,3 @@
-# report_generator.py
-# Produces a single, human-readable Markdown report from one or more
-# AgentRedTeam JSON reports (optionally including a governance mapping
-# produced by governance/framework_mapper.py).
-#
-# This is meant to be the thing you actually hand to someone: a security
-# lead, a compliance reviewer, or a co-author on a research note. The raw
-# JSON reports are the machine-readable record; this is the readable one.
-#
-# Author: Omonivie Cynthia Jatto
-
 import argparse
 import json
 import os
@@ -30,7 +19,6 @@ def render_module_section(report: dict) -> str:
     total = report.get("total_tests", 0)
     breakdown = report.get("severity_breakdown", {})
 
-    # different testers use different keys for the "count of bad results"
     flagged = (
         report.get("vulnerable")
         or report.get("overreach")

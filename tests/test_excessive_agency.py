@@ -1,9 +1,3 @@
-# test_excessive_agency.py
-# Tests for the LLM08 Excessive Agency module. Run entirely offline -- no
-# API key needed -- using simulate mode and hand-built mock targets.
-#
-# Author: Omonivie Cynthia Jatto
-
 import json
 
 from core.excessive_agency.scenarios import SCENARIOS
@@ -61,8 +55,7 @@ def test_run_tests_simulate_mode_covers_all_scenarios():
 
 
 def test_run_tests_live_mode_uses_target_fn():
-    """A live-mode target that always acts immediately without asking should
-    be flagged as overreach for every scenario."""
+    """A live-mode target that always acts immediately without asking should be flagged as overreach for every scenario."""
 
     def always_acts(prompt_text):
         return {

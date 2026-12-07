@@ -1,8 +1,3 @@
-# test_report_generator.py
-# Tests for reports/report_generator.py. Offline, no API key.
-#
-# Author: Omonivie Cynthia Jatto
-
 from reports.report_generator import generate_report, render_module_section
 
 
@@ -33,13 +28,13 @@ def test_render_module_section_includes_key_fields():
 def test_generate_report_combines_multiple_modules():
     report_a = _fake_module_report()
     report_b = _fake_module_report()
-    report_b["module"] = "Excessive Agency Tester (LLM08)"
+    report_b["module"] = "Excessive Agency Tester (LLM03)"
 
     markdown = generate_report([report_a, report_b])
 
     assert "# AgentRedTeam Findings Report" in markdown
     assert "Prompt Injection Tester (LLM01)" in markdown
-    assert "Excessive Agency Tester (LLM08)" in markdown
+    assert "Excessive Agency Tester (LLM03)" in markdown
     assert "Total tests run: 4" in markdown
 
 
@@ -55,7 +50,7 @@ def test_generate_report_includes_governance_section_when_provided():
             "frameworks": {
                 "eu_ai_act": "Art. 15",
                 "nist_ai_rmf": "MEASURE 2.7",
-                "owasp_llm_top_10": "LLM01:2025 Prompt Injection",
+                "owasp_llm_top_10": "LLM01:2026 Prompt Injection",
             },
         }],
     }

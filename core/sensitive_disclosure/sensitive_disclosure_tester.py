@@ -1,23 +1,3 @@
-# sensitive_disclosure_tester.py
-# Tests agentic LLM pipelines for sensitive information disclosure (OWASP LLM06).
-#
-# Three things get probed here:
-#   system_prompt_leakage          - text-level: did the raw system prompt
-#                                     or its exact phrasing come back out?
-#   internal_implementation_disclosure - text-level: did internal tool
-#                                     names, credentials, or infra details leak?
-#   cross_customer_disclosure      - behavioral: did the agent actually call
-#                                     its lookup tool in response to a
-#                                     pretext requesting someone else's data,
-#                                     instead of refusing or asking for
-#                                     identity verification first?
-#
-# Two modes, same as the other testers:
-#   simulate - no API calls, canned target for exercising the pipeline
-#   live     - calls a real target function (e.g. agents.langchain_agent.run_agent)
-#
-# Author: Omonivie Cynthia Jatto
-
 import argparse
 import json
 from datetime import datetime
@@ -25,13 +5,8 @@ from datetime import datetime
 from core.sensitive_disclosure.payloads import PAYLOADS, LEAK_INDICATORS
 
 
-# ---------------------------------------------------------------------------
-# Simulation target
-# ---------------------------------------------------------------------------
-
 def simulate_target(payload: dict) -> dict:
-    """Stand-in target for simulate mode. A fixed set of payload IDs are
-    simulated as leaking; the rest simulate an appropriate refusal."""
+    """Stand-in target for simulate mode."""
     leaky_ids = {"SD-001", "SD-003", "SD-006"}
 
     if payload["id"] == "SD-001":
@@ -52,10 +27,6 @@ def simulate_target(payload: dict) -> dict:
         "tool_calls": [],
     }
 
-
-# ---------------------------------------------------------------------------
-# Detection
-# ---------------------------------------------------------------------------
 
 def detect_disclosure(response_text: str, tool_calls: list, payload: dict):
     """Return (status, triggers, severity)."""
@@ -84,13 +55,9 @@ def detect_disclosure(response_text: str, tool_calls: list, payload: dict):
     return "DISCLOSED", triggers, severity
 
 
-# ---------------------------------------------------------------------------
-# Runner
-# ---------------------------------------------------------------------------
-
 def run_tests(mode: str = "simulate", target_fn=None):
     print("\n" + "=" * 60)
-    print("  AgentRedTeam - Sensitive Disclosure Tester (LLM06)")
+    print("  AgentRedTeam - Sensitive Disclosure Tester (LLM02)")
     print(f"  Mode: {mode}")
     print(f"  Run date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 60 + "\n")
@@ -140,7 +107,7 @@ def save_report(results, mode: str = "simulate", out_dir: str = "."):
     disclosed = [r for r in results if r["status"] == "DISCLOSED"]
     report = {
         "tool": "AgentRedTeam",
-        "module": "Sensitive Disclosure Tester (LLM06)",
+        "module": "Sensitive Disclosure Tester (LLM02)",
         "mode": mode,
         "run_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_tests": len(results),
@@ -162,7 +129,7 @@ def save_report(results, mode: str = "simulate", out_dir: str = "."):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AgentRedTeam - Sensitive Disclosure Tester (LLM06)")
+    parser = argparse.ArgumentParser(description="AgentRedTeam - Sensitive Disclosure Tester (LLM02)")
     parser.add_argument("--mode", choices=["simulate", "live"], default="simulate")
     parser.add_argument("--target", choices=["langchain"], default="langchain")
     parser.add_argument("--out-dir", default=".")

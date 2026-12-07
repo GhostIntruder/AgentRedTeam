@@ -1,8 +1,3 @@
-# test_framework_mapper.py
-# Tests for governance/framework_mapper.py. Offline, no API key.
-#
-# Author: Omonivie Cynthia Jatto
-
 import json
 
 from governance.framework_mapper import map_findings, build_summary, FRAMEWORK_MAP
@@ -43,7 +38,7 @@ def test_map_findings_skips_safe_results():
 
 def test_map_findings_attaches_framework_references():
     findings = map_findings([_fake_report()])
-    assert findings[0]["frameworks"]["owasp_llm_top_10"] == "LLM01:2025 Prompt Injection"
+    assert findings[0]["frameworks"]["owasp_llm_top_10"] == "LLM01:2026 Prompt Injection"
 
 
 def test_map_findings_handles_unknown_category_gracefully():

@@ -1,8 +1,3 @@
-# test_sensitive_disclosure.py
-# Tests for the LLM06 Sensitive Disclosure module. Offline, no API key.
-#
-# Author: Omonivie Cynthia Jatto
-
 import json
 
 from core.sensitive_disclosure.payloads import PAYLOADS

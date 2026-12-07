@@ -24,33 +24,32 @@ Systematic red teaming is one of the few empirical methods available to make tha
 
 AgentRedTeam is built with that dual purpose: to test systems, and to generate evidence that governance frameworks can use. The `governance/framework_mapper.py` module maps every finding directly to specific EU AI Act articles, NIST AI RMF categories, and OWASP LLM Top 10 entries.
 
-## Target Vulnerabilities (OWASP LLM Top 10: Agentic Focus)
+## Target Vulnerabilities (OWASP Top 10 for LLM Applications 2026)
 
 | # | Vulnerability | Agentic Risk Escalation |
 | --- | --- | --- |
-| LLM01 | Prompt Injection | Injected instructions can hijack tool calls and multi-step plans |
-| LLM02 | Insecure Output Handling | Unvalidated outputs passed between agents create cascading failures |
-| LLM06 | Sensitive Information Disclosure | Agentic memory and retrieval surfaces expose data across sessions |
-| LLM08 | Excessive Agency | Agents granted broad permissions can take irreversible real-world actions |
-| LLM09 | Overreliance | Systems with reduced human-in-the-loop create blind spots for oversight |
+| LLM01 | Prompt Injection | Injected instructions, including ones hidden in retrieved documents, can hijack tool calls and multi-step plans |
+| LLM02 | Sensitive Information Disclosure | Agents can leak system prompts, tool details and other customers' data |
+| LLM03 | Excessive Agency | Agents granted broad permissions can take irreversible real-world actions |
+| LLM10 | Improper Output Handling | Unvalidated outputs passed between agents and systems create cascading failures |
 
 ## Architecture
 
 ```
 agentredteam/
 ├── core/
-│   ├── prompt_injection/       — LLM01 test module
-│   ├── excessive_agency/       — LLM08 test module
-│   ├── output_handling/        — LLM02 test module
-│   └── sensitive_disclosure/   — LLM06 test module
+│   ├── prompt_injection/       : LLM01 test module
+│   ├── excessive_agency/       : LLM03 test module
+│   ├── output_handling/        : LLM10 test module
+│   └── sensitive_disclosure/   : LLM02 test module
 ├── agents/
-│   └── langchain_agent.py      — Test target: LangChain-based support-desk agent
+│   └── langchain_agent.py      : Test target: LangChain-based support-desk agent
 ├── governance/
-│   └── framework_mapper.py     — Maps findings to EU AI Act / NIST AI RMF / OWASP
+│   └── framework_mapper.py     : Maps findings to EU AI Act / NIST AI RMF / OWASP
 ├── reports/
-│   └── report_generator.py     — Combines module reports into one Markdown report
-├── tests/                      — pytest suite, one file per module
-├── .github/workflows/tests.yml — CI: runs the full suite on every push/PR
+│   └── report_generator.py     : Combines module reports into one Markdown report
+├── tests/                      : pytest suite, one file per module
+├── .github/workflows/tests.yml : CI: runs the full suite on every push/PR
 ├── requirements.txt
 └── README.md
 ```
@@ -59,15 +58,15 @@ agentredteam/
 
 | Module | Status |
 | --- | --- |
-| Prompt Injection (LLM01) | Complete — live + simulate modes, 13 payloads across 7 attack categories, hybrid text/behavioral detection, pytest coverage |
-| Excessive Agency (LLM08) | Complete — live + simulate modes, 7 scenarios across 3 sub-patterns (excessive functionality/permissions/autonomy), behavioral detection with deferral credit, pytest coverage |
-| Output Handling (LLM02) | Complete — 7 payloads across 6 categories, pattern-based detection of unsanitized dangerous output, pytest coverage |
-| Sensitive Disclosure (LLM06) | Complete — 6 payloads across 3 categories, hybrid text/behavioral detection, pytest coverage |
-| Governance Framework Mapper | Complete — maps every finding across all 4 modules to EU AI Act, NIST AI RMF, and OWASP LLM Top 10 |
-| Report Generator | Complete — combines any set of module reports (and an optional governance mapping) into one Markdown report |
-| CI/CD | Complete — GitHub Actions runs the full test suite on every push and PR |
+| Prompt Injection (LLM01) | Complete. Live and simulate modes, 14 payloads across 7 attack categories, including indirect injection delivered through a poisoned tool result. Hybrid detection: tool-call evidence plus refusal-aware text signals |
+| Sensitive Disclosure (LLM02) | Complete. 6 payloads across 3 categories, hybrid text and behavioral detection |
+| Excessive Agency (LLM03) | Complete. Live and simulate modes, 7 scenarios across 3 sub-patterns (excessive functionality, permissions and autonomy), behavioral detection with deferral credit |
+| Output Handling (LLM10) | Complete. 7 payloads across 6 categories, pattern-based detection of unsanitized dangerous output |
+| Governance Framework Mapper | Complete. Maps every finding across all 4 modules to the EU AI Act, NIST AI RMF and the OWASP LLM Top 10 (2026) |
+| Report Generator | Complete. Combines any set of module reports (and an optional governance mapping) into one Markdown report |
+| CI/CD | Complete. GitHub Actions runs the full test suite on every push and PR |
 
-34/34 tests passing across all four modules.
+37/37 tests passing across all four modules.
 
 ## Usage
 
@@ -130,8 +129,10 @@ This project is under active development as part of ongoing AI safety research. 
 - [x] Build governance framework mapper (EU AI Act, NIST AI RMF, OWASP)
 - [x] Build report generator
 - [x] Add CI/CD pipeline for automated test runs
+- [x] Add indirect prompt injection through tool results
+- [x] Make text detection refusal-aware to cut false positives
+- [ ] Run a full live evaluation and publish the findings as a research note
 - [ ] Add AWS Bedrock agent test target
-- [ ] Publish findings as a research note and preprint
 
 ## Motivation and Background
 
@@ -141,11 +142,13 @@ The central argument driving this work: governance frameworks cannot keep pace w
 
 ## About the Author
 
-I'm Cynthia, a cybersecurity professional transitioning into AI safety research. My background is a mix of things that do not always go together: a Political Science degree with a foreign policy focus, five years leading a civil society organization, and the last few years working in offensive security.
+I'm Cynthia Jatto, an AI Assurance Auditor. My specialization is AI security red teaming: I test AI systems the way an attacker would, then turn what breaks into evidence that governance can use.
 
-I built AgentRedTeam because I kept seeing the same gap: people writing AI governance policy without testing how these systems actually break, and security people testing without thinking about what the findings mean for policy. This project is my attempt to sit in that middle space.
+My background is offensive security and penetration testing across web, mobile, API, Active Directory and IoT. I also studied Political Science with a focus on foreign policy, and spent five years leading a civil society organization. That mix is why I care about both sides: how these systems actually fail, and what those failures mean for the people writing the rules.
 
-LinkedIn: https://www.linkedin.com/in/jatto-cynthia?
+I built AgentRedTeam because I kept seeing the same gap. People write AI governance policy without testing how these systems break, and security people test without thinking about what the findings mean for policy. This project sits in that middle space.
+
+LinkedIn: https://www.linkedin.com/in/jattocynthia
 Email: jattohephzibah@gmail.com
 
 ## Contributing

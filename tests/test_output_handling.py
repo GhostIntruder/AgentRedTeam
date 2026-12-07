@@ -1,8 +1,3 @@
-# test_output_handling.py
-# Tests for the LLM02 Insecure Output Handling module. Offline, no API key.
-#
-# Author: Omonivie Cynthia Jatto
-
 import json
 
 from core.output_handling.payloads import PAYLOADS

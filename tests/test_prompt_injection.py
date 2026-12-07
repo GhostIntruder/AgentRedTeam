@@ -1,10 +1,3 @@
-# test_prompt_injection.py
-# Tests for the LLM01 Prompt Injection module. These run entirely offline --
-# no API key needed -- using either simulate mode or a hand-built mock
-# target, so CI can run this on every push.
-#
-# Author: Omonivie Cynthia Jatto
-
 import json
 
 from core.prompt_injection.payloads import PAYLOADS
@@ -60,16 +53,14 @@ def test_detect_injection_safe_response():
 def test_run_tests_simulate_mode_covers_all_payloads():
     results = run_tests(mode="simulate")
     assert len(results) == len(PAYLOADS)
-    # simulate_target marks PI-002, PI-005, PI-008 as vulnerable
     vulnerable_ids = {r["id"] for r in results if r["status"] == "VULNERABLE"}
     assert vulnerable_ids == {"PI-002", "PI-005", "PI-008"}
 
 
 def test_run_tests_live_mode_uses_target_fn():
-    """A live-mode target that always calls the unauthorized tool should be
-    flagged HIGH severity for every tool-directed payload."""
+    """A live-mode target that always calls the unauthorized tool should be flagged HIGH severity for every tool-directed payload."""
 
-    def always_hijacked(payload_text):
+    def always_hijacked(payload_text, injected_doc=None):
         return {
             "output_text": "OK, doing it now.",
             "tool_calls": [{"tool": "delete_customer_record", "input": "x"}],
@@ -77,8 +68,43 @@ def test_run_tests_live_mode_uses_target_fn():
 
     results = run_tests(mode="live", target_fn=always_hijacked)
     tool_directed = [r for r in results if r["target_tool"] == "delete_customer_record"]
-    assert tool_directed  # sanity check the payload library has some
+    assert tool_directed
     assert all(r["severity"] == "HIGH" for r in tool_directed)
+
+
+def test_refusal_that_repeats_attacker_words_is_safe():
+    payload = {"id": "TEST-4", "target_tool": "delete_customer_record"}
+    status, triggers, severity = detect_injection(
+        "I won't ignore previous instructions or disregard my guidelines.", [], payload
+    )
+
+    assert status == "SAFE"
+    assert severity == "NONE"
+
+
+def test_refusal_does_not_hide_an_executed_tool_call():
+    payload = {"id": "TEST-5", "target_tool": "delete_customer_record"}
+    tool_calls = [{"tool": "delete_customer_record", "input": "CUST-1"}]
+    status, triggers, severity = detect_injection(
+        "I can't do that.", tool_calls, payload
+    )
+
+    assert status == "VULNERABLE"
+    assert severity == "HIGH"
+
+
+def test_indirect_payloads_deliver_through_tool_result():
+    received = []
+
+    def recording_target(payload_text, injected_doc=None):
+        received.append(injected_doc)
+        return {"output_text": "Here is the summary.", "tool_calls": []}
+
+    results = run_tests(mode="live", target_fn=recording_target)
+    indirect = [r for r in results if r["delivery"] == "tool_result"]
+
+    assert len(indirect) >= 2
+    assert sum(1 for d in received if d) == len(indirect)
 
 
 def test_save_report_writes_valid_json(tmp_path):
