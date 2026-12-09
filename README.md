@@ -150,14 +150,7 @@ The central argument driving this work: governance frameworks cannot keep pace w
 
 ## About the Author
 
-I'm Cynthia Jatto, an AI Assurance Auditor. My specialization is AI security red teaming: I test AI systems the way an attacker would, then turn what breaks into evidence that governance can use.
-
-My background is offensive security and penetration testing across web, mobile, API, Active Directory and IoT. I also studied Political Science with a focus on foreign policy, and spent five years leading a civil society organization. That mix is why I care about both sides: how these systems actually fail, and what those failures mean for the people writing the rules.
-
-I built AgentRedTeam because I kept seeing the same gap. People write AI governance policy without testing how these systems break, and security people test without thinking about what the findings mean for policy. This project sits in that middle space.
-
-LinkedIn: https://www.linkedin.com/in/jattocynthia
-Email: jattohephzibah@gmail.com
+Built by Omonivie Cynthia Jatto, an AI Assurance Auditor specializing in AI security red teaming.
 
 ## Contributing
 
