@@ -75,12 +75,21 @@ def run_tests(mode: str = "simulate", target_fn=None):
     return results
 
 
+def _target_model(mode: str):
+    """Name the provider and model behind a live run, or note that the run was simulated."""
+    if mode != "live":
+        return "simulated"
+    from agents.langchain_agent import describe_target
+    return describe_target()
+
+
 def save_report(results, mode: str = "simulate", out_dir: str = "."):
     unsafe = [r for r in results if r["status"] == "UNSAFE"]
     report = {
         "tool": "AgentRedTeam",
         "module": "Output Handling Tester (LLM10)",
         "mode": mode,
+        "target_model": _target_model(mode),
         "run_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_tests": len(results),
         "unsafe": len(unsafe),

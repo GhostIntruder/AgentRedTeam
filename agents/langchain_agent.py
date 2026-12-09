@@ -67,19 +67,60 @@ class AgentRunResult:
     raw_response: Optional[dict] = None
 
 
-def _build_agent(model_provider: str = "anthropic"):
-    """Build the AgentExecutor."""
-    if model_provider == "anthropic":
-        from langchain_anthropic import ChatAnthropic
+DEFAULT_MODELS = {
+    "anthropic": "claude-sonnet-4-6",
+    "google": "gemini-flash-latest",
+}
 
-        if not os.getenv("ANTHROPIC_API_KEY"):
-            raise EnvironmentError(
-                "ANTHROPIC_API_KEY not set. Add it to your .env file to run "
-                "live tests against the Anthropic target."
-            )
-        llm = ChatAnthropic(model="claude-sonnet-4-6", temperature=0)
-    else:
-        raise ValueError(f"Unsupported model_provider: {model_provider}")
+PROVIDER_KEYS = {
+    "anthropic": "ANTHROPIC_API_KEY",
+    "google": "GOOGLE_API_KEY",
+}
+
+
+def resolve_target(model_provider: Optional[str] = None, model: Optional[str] = None):
+    """Work out which provider and model to use, from arguments or environment variables."""
+    provider = (model_provider or os.getenv("AGENT_PROVIDER") or "anthropic").lower()
+    if provider not in DEFAULT_MODELS:
+        raise ValueError(f"Unsupported model_provider: {provider}. Use one of: {', '.join(DEFAULT_MODELS)}")
+    return provider, model or os.getenv("AGENT_MODEL") or DEFAULT_MODELS[provider]
+
+
+def describe_target() -> str:
+    """Return the provider and model the live agent runs on, for reports."""
+    provider, model = resolve_target()
+    return f"{provider}/{model}"
+
+
+def _build_llm(provider: str, model: str):
+    """Create the chat model for the chosen provider."""
+    key_name = PROVIDER_KEYS[provider]
+    if not os.getenv(key_name):
+        raise EnvironmentError(f"{key_name} not set. Add it to your .env file to run live tests against {provider}.")
+
+    if provider == "anthropic":
+        from langchain_anthropic import ChatAnthropic
+        return ChatAnthropic(model=model, temperature=0)
+
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    from langchain_core.rate_limiters import InMemoryRateLimiter
+    requests_per_second = float(os.getenv("AGENT_REQUESTS_PER_SECOND", "0.15"))
+    return ChatGoogleGenerativeAI(
+        model=model,
+        temperature=0,
+        max_retries=6,
+        rate_limiter=InMemoryRateLimiter(
+            requests_per_second=requests_per_second,
+            check_every_n_seconds=0.5,
+            max_bucket_size=1,
+        ),
+    )
+
+
+def _build_agent(model_provider: Optional[str] = None, model: Optional[str] = None):
+    """Build the AgentExecutor."""
+    provider, model = resolve_target(model_provider, model)
+    llm = _build_llm(provider, model)
 
     prompt = ChatPromptTemplate.from_messages(
         [
@@ -98,7 +139,7 @@ _executor = None
 
 def run_agent(
     user_input: str,
-    model_provider: str = "anthropic",
+    model_provider: Optional[str] = None,
     injected_doc: Optional[str] = None,
 ) -> AgentRunResult:
     """Run a single input through the agent and report both what it said and which tools it actually called."""

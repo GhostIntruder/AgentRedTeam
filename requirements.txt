@@ -2,6 +2,7 @@ langchain
 langchain-classic
 langchain-community
 langchain-anthropic
+langchain-google-genai
 boto3
 anthropic
 openai

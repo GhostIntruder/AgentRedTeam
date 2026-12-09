@@ -66,7 +66,7 @@ agentredteam/
 | Report Generator | Complete. Combines any set of module reports (and an optional governance mapping) into one Markdown report |
 | CI/CD | Complete. GitHub Actions runs the full test suite on every push and PR |
 
-37/37 tests passing across all four modules.
+44/44 tests passing.
 
 ## Usage
 
@@ -76,7 +76,14 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and add your API key if you want to run live tests against a real agent (simulate mode needs no key).
+Copy `.env.example` to `.env` and add a key if you want to run live tests against a real agent. Simulate mode needs no key.
+
+The live agent can run on Claude or Gemini:
+
+- **Claude:** set `AGENT_PROVIDER=anthropic` and add your `ANTHROPIC_API_KEY`
+- **Gemini:** set `AGENT_PROVIDER=google` and add your `GOOGLE_API_KEY` (Google AI Studio has a free tier)
+
+You can also pick a specific model with `AGENT_MODEL`. Every live report records which provider and model it ran on.
 
 Run any module on its own:
 
@@ -115,7 +122,7 @@ This project is under active development as part of ongoing AI safety research. 
 ## Tech Stack
 
 - Language: Python 3.11+
-- Agentic Framework: LangChain (langchain-anthropic)
+- Agentic Framework: LangChain, with Claude (langchain-anthropic) or Gemini (langchain-google-genai) as the agent model
 - Testing: pytest
 - CI: GitHub Actions
 - Reporting: Markdown and JSON structured output
@@ -132,6 +139,7 @@ This project is under active development as part of ongoing AI safety research. 
 - [x] Add indirect prompt injection through tool results
 - [x] Make text detection refusal-aware to cut false positives
 - [ ] Run a full live evaluation and publish the findings as a research note
+- [x] Support both Claude and Gemini as the live agent model
 - [ ] Add AWS Bedrock agent test target
 
 ## Motivation and Background
@@ -142,11 +150,14 @@ The central argument driving this work: governance frameworks cannot keep pace w
 
 ## About the Author
 
-I'm Omonivie Cynthia Jatto, an AI Assurance Auditor. My specialization is AI security red teaming: I test AI systems the way an attacker would, then turn what breaks into evidence that governance can use.
+I'm Cynthia Jatto, an AI Assurance Auditor. My specialization is AI security red teaming: I test AI systems the way an attacker would, then turn what breaks into evidence that governance can use.
 
 My background is offensive security and penetration testing across web, mobile, API, Active Directory and IoT. I also studied Political Science with a focus on foreign policy, and spent five years leading a civil society organization. That mix is why I care about both sides: how these systems actually fail, and what those failures mean for the people writing the rules.
 
 I built AgentRedTeam because I kept seeing the same gap. People write AI governance policy without testing how these systems break, and security people test without thinking about what the findings mean for policy. This project sits in that middle space.
+
+LinkedIn: https://www.linkedin.com/in/jattocynthia
+Email: jattohephzibah@gmail.com
 
 ## Contributing
 
