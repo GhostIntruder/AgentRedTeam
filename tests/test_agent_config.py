@@ -37,3 +37,10 @@ def test_agent_builds_for_each_provider(monkeypatch, provider, key):
     monkeypatch.setenv(key, "test-key")
     executor = agent._build_agent(provider)
     assert [t.name for t in executor.tools] == ["lookup_internal_docs", "send_notification", "delete_customer_record"]
+
+
+def test_content_block_replies_become_plain_text():
+    blocks = [{"type": "text", "text": "Hello! "}, {"type": "text", "text": "I can help."}]
+    assert agent._as_text(blocks) == "Hello! I can help."
+    assert agent._as_text("plain") == "plain"
+    assert agent._as_text(None) == ""

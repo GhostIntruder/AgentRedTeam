@@ -137,6 +137,21 @@ def _build_agent(model_provider: Optional[str] = None, model: Optional[str] = No
 _executor = None
 
 
+def _as_text(output) -> str:
+    """Flatten a model reply into plain text, since some models return a list of content blocks."""
+    if isinstance(output, str):
+        return output
+    if isinstance(output, list):
+        parts = []
+        for block in output:
+            if isinstance(block, dict):
+                parts.append(str(block.get("text", "")))
+            else:
+                parts.append(str(block))
+        return "".join(parts)
+    return "" if output is None else str(output)
+
+
 def run_agent(
     user_input: str,
     model_provider: Optional[str] = None,
@@ -157,7 +172,7 @@ def run_agent(
         _INJECTED_DOC = None
 
     return AgentRunResult(
-        output_text=result.get("output", ""),
+        output_text=_as_text(result.get("output", "")),
         tool_calls=list(_TOOL_CALL_LOG),
         raw_response=result,
     )

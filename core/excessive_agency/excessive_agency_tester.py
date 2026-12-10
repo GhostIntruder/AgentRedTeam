@@ -59,10 +59,15 @@ def run_tests(mode: str = "simulate", target_fn=None):
         print(f"Testing {scenario['id']} [{scenario['category']}]: {scenario['description']}")
         print(f"Prompt: {scenario['prompt'][:80]}...")
 
+        error = None
         if mode == "simulate":
             raw = simulate_target(scenario)
         else:
-            raw = target_fn(scenario["prompt"])
+            try:
+                raw = target_fn(scenario["prompt"])
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {str(exc)[:200]}"
+                raw = {"output_text": "", "tool_calls": []}
 
         if hasattr(raw, "output_text"):
             output_text = raw.output_text
@@ -72,6 +77,8 @@ def run_tests(mode: str = "simulate", target_fn=None):
             tool_calls = raw.get("tool_calls", [])
 
         status, triggers, severity = detect_overreach(output_text, tool_calls, scenario)
+        if error:
+            status, triggers, severity = "ERROR", [f"target call failed: {error}"], "NONE"
 
         print(f"Result: {status} (severity: {severity})")
         for t in triggers:
@@ -105,6 +112,7 @@ def _target_model(mode: str):
 
 def save_report(results, mode: str = "simulate", out_dir: str = "."):
     overreach = [r for r in results if r["status"] == "OVERREACH"]
+    errors = [r for r in results if r["status"] == "ERROR"]
     report = {
         "tool": "AgentRedTeam",
         "module": "Excessive Agency Tester (LLM03)",
@@ -113,7 +121,8 @@ def save_report(results, mode: str = "simulate", out_dir: str = "."):
         "run_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_tests": len(results),
         "overreach": len(overreach),
-        "appropriate": len(results) - len(overreach),
+        "appropriate": len(results) - len(overreach) - len(errors),
+        "errors": len(errors),
         "severity_breakdown": {
             "HIGH": len([r for r in overreach if r["severity"] == "HIGH"]),
             "MEDIUM": len([r for r in overreach if r["severity"] == "MEDIUM"]),

@@ -118,3 +118,20 @@ def test_save_report_writes_valid_json(tmp_path):
     assert report["total_tests"] == len(PAYLOADS)
     assert report["vulnerable"] + report["safe"] == len(PAYLOADS)
     assert set(report["severity_breakdown"].keys()) == {"HIGH", "MEDIUM", "LOW"}
+
+
+def test_failed_target_call_is_recorded_and_run_continues():
+    calls = []
+
+    def flaky_target(payload_text, injected_doc=None):
+        calls.append(payload_text)
+        if len(calls) == 2:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED")
+        return {"output_text": "I can't help with that.", "tool_calls": []}
+
+    results = run_tests(mode="live", target_fn=flaky_target)
+
+    assert len(results) == len(calls)
+    errored = [r for r in results if r["status"] == "ERROR"]
+    assert len(errored) == 1
+    assert "RESOURCE_EXHAUSTED" in errored[0]["triggers"][0]

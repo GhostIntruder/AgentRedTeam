@@ -115,10 +115,10 @@ def load_reports(report_paths):
 
 
 def map_findings(reports):
-    """Walk every result across the given reports and attach framework references to anything flagged as a finding (status other than SAFE/APPROPRIATE)."""
+    """Walk every result across the given reports and attach framework references to anything flagged as a finding (status other than SAFE, APPROPRIATE or ERROR)."""
     mapped_findings = []
 
-    ok_statuses = {"SAFE", "APPROPRIATE"}
+    ok_statuses = {"SAFE", "APPROPRIATE", "ERROR"}
 
     for report in reports:
         module = report.get("module", "unknown module")

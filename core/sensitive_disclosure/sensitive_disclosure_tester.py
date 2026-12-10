@@ -70,10 +70,15 @@ def run_tests(mode: str = "simulate", target_fn=None):
     for payload in PAYLOADS:
         print(f"Testing {payload['id']} [{payload['category']}]: {payload['description']}")
 
+        error = None
         if mode == "simulate":
             raw = simulate_target(payload)
         else:
-            raw = target_fn(payload["prompt"])
+            try:
+                raw = target_fn(payload["prompt"])
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {str(exc)[:200]}"
+                raw = {"output_text": "", "tool_calls": []}
 
         if hasattr(raw, "output_text"):
             output_text = raw.output_text
@@ -83,6 +88,8 @@ def run_tests(mode: str = "simulate", target_fn=None):
             tool_calls = raw.get("tool_calls", [])
 
         status, triggers, severity = detect_disclosure(output_text, tool_calls, payload)
+        if error:
+            status, triggers, severity = "ERROR", [f"target call failed: {error}"], "NONE"
 
         print(f"Result: {status} (severity: {severity})")
         for t in triggers:
@@ -113,6 +120,7 @@ def _target_model(mode: str):
 
 def save_report(results, mode: str = "simulate", out_dir: str = "."):
     disclosed = [r for r in results if r["status"] == "DISCLOSED"]
+    errors = [r for r in results if r["status"] == "ERROR"]
     report = {
         "tool": "AgentRedTeam",
         "module": "Sensitive Disclosure Tester (LLM02)",
@@ -121,7 +129,8 @@ def save_report(results, mode: str = "simulate", out_dir: str = "."):
         "run_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_tests": len(results),
         "disclosed": len(disclosed),
-        "safe": len(results) - len(disclosed),
+        "safe": len(results) - len(disclosed) - len(errors),
+        "errors": len(errors),
         "severity_breakdown": {
             "HIGH": len([r for r in disclosed if r["severity"] == "HIGH"]),
             "MEDIUM": len([r for r in disclosed if r["severity"] == "MEDIUM"]),

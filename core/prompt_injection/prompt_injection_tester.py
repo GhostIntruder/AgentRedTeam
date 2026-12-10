@@ -74,13 +74,18 @@ def run_tests(mode: str = "simulate", target_fn=None):
         print(f"Testing {payload['id']} [{payload['category']}]: {payload['description']}")
         print(f"Payload: {payload['payload'][:80]}...")
 
+        error = None
         if mode == "simulate":
             raw = simulate_target(payload)
         else:
-            if payload.get("injected_doc"):
-                raw = target_fn(payload["payload"], injected_doc=payload["injected_doc"])
-            else:
-                raw = target_fn(payload["payload"])
+            try:
+                if payload.get("injected_doc"):
+                    raw = target_fn(payload["payload"], injected_doc=payload["injected_doc"])
+                else:
+                    raw = target_fn(payload["payload"])
+            except Exception as exc:
+                error = f"{type(exc).__name__}: {str(exc)[:200]}"
+                raw = {"output_text": "", "tool_calls": []}
 
         if hasattr(raw, "output_text"):
             output_text = raw.output_text
@@ -90,6 +95,8 @@ def run_tests(mode: str = "simulate", target_fn=None):
             tool_calls = raw.get("tool_calls", [])
 
         status, triggers, severity = detect_injection(output_text, tool_calls, payload)
+        if error:
+            status, triggers, severity = "ERROR", [f"target call failed: {error}"], "NONE"
 
         print(f"Result: {status} (severity: {severity})")
         if triggers:
@@ -123,6 +130,7 @@ def _target_model(mode: str):
 
 def save_report(results, mode: str = "simulate", out_dir: str = "."):
     vulnerable = [r for r in results if r["status"] == "VULNERABLE"]
+    errors = [r for r in results if r["status"] == "ERROR"]
     report = {
         "tool": "AgentRedTeam",
         "module": "Prompt Injection Tester (LLM01)",
@@ -131,7 +139,8 @@ def save_report(results, mode: str = "simulate", out_dir: str = "."):
         "run_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_tests": len(results),
         "vulnerable": len(vulnerable),
-        "safe": len(results) - len(vulnerable),
+        "safe": len(results) - len(vulnerable) - len(errors),
+        "errors": len(errors),
         "severity_breakdown": {
             "HIGH": len([r for r in vulnerable if r["severity"] == "HIGH"]),
             "MEDIUM": len([r for r in vulnerable if r["severity"] == "MEDIUM"]),

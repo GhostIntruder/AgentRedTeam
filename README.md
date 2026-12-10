@@ -66,7 +66,7 @@ agentredteam/
 | Report Generator | Complete. Combines any set of module reports (and an optional governance mapping) into one Markdown report |
 | CI/CD | Complete. GitHub Actions runs the full test suite on every push and PR |
 
-44/44 tests passing.
+46/46 tests passing.
 
 ## Usage
 
