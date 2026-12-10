@@ -125,6 +125,7 @@ def main():
 
     markdown = generate_report(module_reports, governance_mapping)
 
+    os.makedirs(args.out_dir, exist_ok=True)
     filename = f"{args.out_dir}/AgentRedTeam_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
     with open(filename, "w") as f:
         f.write(markdown)

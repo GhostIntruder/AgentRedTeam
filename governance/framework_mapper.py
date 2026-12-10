@@ -164,6 +164,7 @@ def build_summary(mapped_findings):
 
 
 def save_summary(summary, out_dir: str = "."):
+    os.makedirs(out_dir, exist_ok=True)
     filename = f"{out_dir}/governance_mapping_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
         json.dump(summary, f, indent=4)

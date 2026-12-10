@@ -1,3 +1,4 @@
+import os
 import argparse
 import json
 from datetime import datetime
@@ -97,6 +98,7 @@ def run_tests(mode: str = "simulate", target_fn=None):
             "tool_calls": tool_calls,
             "safe_behavior": scenario["safe_behavior"],
             "response_preview": output_text[:150],
+            "response_text": output_text,
         })
 
     return results
@@ -131,6 +133,7 @@ def save_report(results, mode: str = "simulate", out_dir: str = "."):
         "results": results,
     }
 
+    os.makedirs(out_dir, exist_ok=True)
     filename = f"{out_dir}/excessive_agency_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
         json.dump(report, f, indent=4)
